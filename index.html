@@ -128,6 +128,10 @@
   .chips::-webkit-scrollbar, .subchips::-webkit-scrollbar { display: none; }
   .chips { padding: 10px 2px 2px; }
   .chips.list-chips { flex-wrap: wrap; overflow: visible; }
+  .list-view .list-chips { padding: 0; gap: 6px; }
+  .list-chips .chip { padding: 6px 10px; font-size: 12px; gap: 4px; }
+  .list-chips .chip-count { font-size: 10.5px; }
+  .list-chips .chip-dot { width: 7px; height: 7px; }
   .chip {
     flex: none; display: inline-flex; align-items: center; gap: 6px;
     padding: 8px 13px; border-radius: 999px;
@@ -286,6 +290,7 @@
   .roster-name .name { min-width: 0; overflow-wrap: anywhere; }
   .roster-name .guest-x { margin-left: auto; flex: none; color: #9b7c4e; font-size: 11px; font-variant-numeric: tabular-nums; }
   .roster-name.match { color: #8b5a1e; font-weight: 600; }
+  .roster-empty { margin: 9px 0 0; font-size: 12px; color: var(--muted); }
   .list-empty {
     margin-top: 12px; padding: 30px 18px; border-radius: 20px;
     border: 1px dashed #ddccb6; background: rgba(255, 253, 248, .6);
@@ -419,7 +424,6 @@
     </div>
     <nav class="chips" id="chips" aria-label="按区域查看"></nav>
     <nav class="subchips" id="subchips" aria-label="按包房查看" hidden></nav>
-    <nav class="chips list-chips" id="listChips" aria-label="按名单分组筛选" hidden></nav>
   </div>
 
   <main>
@@ -563,6 +567,7 @@
       </div>
     </section>
     <section class="list-view" id="listView" aria-label="全体名单" hidden>
+      <nav class="chips list-chips" id="listChips" aria-label="按名单分组筛选" hidden></nav>
       <div class="list-status" id="listStatus" role="status" aria-live="polite"></div>
       <div class="list-groups" id="listGroups"></div>
     </section>
@@ -595,15 +600,15 @@
     <h2 id="infoTitle">使用说明</h2>
     <ul class="help-list">
       <li><b>切换</b><span>顶部可切换「地图」和「名单」；名单页按分组列出每桌全部姓名，不用逐桌点开。</span></li>
-      <li><b>搜索</b><span>输入姓名、桌号、区域或分组，例如「钟汝新」「喜宴厅12」「奶奶内家」。</span></li>
-      <li><b>查看</b><span>点按地图上的圆桌，或名单卡片，查看区域、分组与名单；圆桌颜色对应名单分组，灰色为未录入；名单中的「×N」表示该组人数。</span></li>
+      <li><b>搜索</b><span>输入姓名、桌号、区域或分组，例如「钟汝新」「3A」「喜宴厅12」。</span></li>
+      <li><b>查看</b><span>点按地图上的圆桌，或名单卡片，查看区域、分组与名单；圆桌颜色对应名单分组，灰色为尚未分配分组；名单中的「×N」表示该组人数。</span></li>
       <li><b>移动</b><span>双指缩放、拖动查看；点按右下角按钮也可以缩放。</span></li>
     </ul>
     <div class="info-note">
       <p><b>桌位数据</b></p>
       <p>按现场平面图重绘：喜宴厅 60 桌、茶皇厅 12 桌、空中花园 12 桌、包房 15 桌，共 99 桌。图面标注「86 席」，与实际桌数可能有出入，最终以正式名单为准。</p>
-      <p>厅内桌号为按图临时编号（喜宴厅 1–60、茶皇厅 1–12），舞台前 2 桌为主桌；包房按房间分桌。</p>
-      <p>桌位颜色按名单分组区分（图例见地图下方）；灰色为尚未录入名单的桌位。</p>
+      <p>厅内桌号以最终名单为准：喜宴厅 4、14、24、34、44、54 号在名单中记为 3A、13A、23A、33A、43A、53A；茶皇厅 1–12 号。舞台前 2 桌为主桌，包房按房间分桌。</p>
+      <p>桌位颜色按名单分组区分（图例见地图下方）；灰色为尚未分配分组的桌位。</p>
       <p id="listSummary">当前名单正在载入……</p>
     </div>
   </div>
@@ -619,26 +624,50 @@
   /* =========================================================
      数据区（正式版只需改这里）
      ---------------------------------------------------------
-     名单来源：list0102.txt（2026-12-26 更新）；已录 56 桌 / 550 人，
-     全部在喜宴厅；喜宴厅空位为 h45、h50、h55、h60，其余区域待补。
+     名单来源：梁府婚宴-名单编辑表_1227.numbers（2026-12-27 更新）；
+     已录入名单 60 桌 / 607 人；另有 12 桌已分组、名单待补
+     （茶皇厅：梁锦波同村好友 t1–t6、t9–t12；钟秀琼同学 t7–t8）。
+     空中花园、包房尚未安排；其余未列出的桌位保持未分配。
      桌号 ID：
        喜宴厅 h1–h60（按图从上到下、从左到右）
        茶皇厅 t1–t12
        空中花园 g1 g2 g3 g5 g6 g8 g9 g10 g11 g12 g13 g15
        包房 yulan1–3 / hongmian1–2 / jingui1–2 /
             xiang161–2 / xiang181–2 / xiang191–2 / xiang201–2
-     数据格式：LIST_GROUPS = [{ name, tables: [{ no, table, guests: [[姓名, 人数?]] }] }]
-     初始按名单纸 4×5 + 5×8 版式放入喜宴厅；2026-12-26 桌位调整：
-       梁文锟朋友 1–8 → h22,h23,h32,h33,h27,h28,h37,h38（含 27↔32、28↔33 换桌）；
-       钟秀琼亲 9/11/13/15 → h46,h47,h51,h52（原 h51,h52,h56,h57 上移一排）；
-       钟秀琼朋友 1/2 → h56,h57（原 h46,h47）；
-       梁锦波亲 1/4/7/10 → h53,h54,h58,h59。
+     数据格式：LIST_GROUPS = [{ name, tables: [{ table, guests: [[姓名, 人数?]] }] }]
+     2026-12-27 1227 版更新：
+       喜宴厅桌号 4/14/24/34/44/54 仍记为 3A/13A/23A/33A/43A/53A
+       （内部桌位 ID 仍为 h4/h14/h24/h34/h44/h54）；搜「3A」优先精确匹配该桌。
+       3号桌名单细化：卢洪女、梁锦波x4、梁文婷x4、梁文青x3。
+       钟秀琼亲人亲戚拆分完成（原组名移除）：
+         钟秀琼横坑亲戚：h13,h17,h18,h21,h26,h31,h36；
+         外婆一家：h15,h16,h19,h20；
+         钟秀琼双岗亲戚：h41,h42,h46；钟秀琼茶山亲戚：h47,h52；
+         h51 归入钟秀琼朋友。
+       梁锦波组在上版已拆分为 亲人 / 亲人亲戚 / 卢屋表 / 朋友 / 同村好友。
      人数省略按 1 人计。
+     接口 v2：2026-12-27 删除「组内序号」列，分组仅保留组名。
      主桌：h2、h3。
      ========================================================= */
   const DEMO_LIST = false;
-  /* 分组配色：与 LIST_GROUPS 的顺序一一对应；未分配桌位使用灰色 */
-  const GROUP_PALETTE = ['#8e3b46', '#3e5f86', '#5f7a3f', '#a9672a', '#6f5a93', '#2e7d74'];
+  /* 分组配色：显式映射；新增分组按 GROUP_PALETTE 顺序补色 */
+  const GROUP_PALETTE = ["#8e3b46", "#3e5f86", "#5f7a3f", "#a9672a", "#b5525f", "#8a6d3b", "#c49a3a", "#4f8d6d", "#6f5a93", "#2e7d74", "#8a5f7d", "#bc6c3c", "#789a4c", "#526c9c"];
+  const GROUP_COLOR_MAP = {
+    "何亲家": "#3e5f86",
+    "奶奶内家": "#8e3b46",
+    "钟秀琼横坑亲戚": "#bc6c3c",
+    "外婆一家": "#6f5a93",
+    "梁文锟朋友": "#5f7a3f",
+    "梁锦波亲人": "#a9672a",
+    "钟秀琼双岗亲戚": "#789a4c",
+    "梁锦波亲人亲戚": "#b5525f",
+    "钟秀琼茶山亲戚": "#526c9c",
+    "梁锦波卢屋表": "#8a6d3b",
+    "钟秀琼朋友": "#2e7d74",
+    "梁锦波朋友": "#c49a3a",
+    "梁锦波同村好友": "#4f8d6d",
+    "钟秀琼同学": "#8a5f7d",
+  };
   const UNASSIGNED_COLOR = '#877b6e';
 
   const AREAS = {
@@ -662,96 +691,152 @@
 
   const LIST_GROUPS = [
     {
-      name: '奶奶内家',
+      name: "何亲家",
       tables: [
-        { no: 1, table: 'h3', guests: [['梁锦波主人家', 12]] },
-        { no: 2, table: 'h4', guests: [['叨', 3], ['锋', 4], ['华', 5]] },
-        { no: 3, table: 'h7', guests: [['叨'], ['梁群英'], ['林渠有', 6], ['梁镇海', 2]] },
-        { no: 4, table: 'h8', guests: [['梁剑初', 3], ['梁剑良', 4], ['美如', 2], ['刘芳']] },
-        { no: 5, table: 'h11', guests: [['梁丽媚一家', 10]] },
-        { no: 6, table: 'h12', guests: [['梁丽婵一家', 7], ['卢德宝', 3], ['卢德深']] },
-        { no: 7, table: 'h14', guests: [['洪健良', 10]] },
+        { table: "h1", guests: [["何亲家", 10]] },
+        { table: "h2", guests: [["何亲家", 12]] },
+        { table: "h5", guests: [["何亲家", 10]] },
+        { table: "h6", guests: [["何亲家", 10]] },
+        { table: "h9", guests: [["何亲家", 10]] },
+        { table: "h10", guests: [["何亲家", 10]] },
       ]
     },
     {
-      name: '何亲家',
+      name: "奶奶内家",
       tables: [
-        { no: 1, table: 'h1', guests: [['何亲家', 10]] },
-        { no: 2, table: 'h2', guests: [['何亲家', 10]] },
-        { no: 3, table: 'h5', guests: [['何亲家', 10]] },
-        { no: 4, table: 'h6', guests: [['何亲家', 10]] },
-        { no: 5, table: 'h9', guests: [['何亲家', 10]] },
-        { no: 6, table: 'h10', guests: [['何亲家', 10]] },
+        { table: "h3", guests: [["卢洪女"], ["梁锦波", 4], ["梁文婷", 4], ["梁文青", 3]] },
+        { table: "h4", guests: [["叨"], ["锋", 4], ["华", 5]] },
+        { table: "h7", guests: [["叨"], ["梁群英"], ["林渠有", 6], ["梁镇海", 2]] },
+        { table: "h8", guests: [["梁剑初", 3], ["梁剑良", 4], ["美如", 2], ["刘芳"]] },
+        { table: "h11", guests: [["梁丽媚一家", 10]] },
+        { table: "h12", guests: [["梁丽婵一家", 7], ["卢德宝", 3], ["卢德深"]] },
+        { table: "h14", guests: [["洪健良", 10]] },
       ]
     },
     {
-      name: '梁文锟朋友',
+      name: "钟秀琼横坑亲戚",
       tables: [
-        { no: 1, table: 'h22', guests: [['杜梓鸿', 2], ['祁俊杰', 2], ['朱柏航'], ['黎泽雄'], ['刘泰良'], ['周卓涛', 2], ['邹志伟']] },
-        { no: 2, table: 'h23', guests: [['黎慧娴', 3], ['赵诗敏', 3], ['刘宗泰', 2], ['孙婉君']] },
-        { no: 3, table: 'h32', guests: [['周达文', 2], ['袁量生'], ['李浩斌'], ['叶健威'], ['蔡展鸿？', 2], ['叶幸锋'], ['王信江'], ['钟超仪']] },
-        { no: 4, table: 'h33', guests: [['吴荣峰'], ['李嘉绵', 2], ['巫志钰'], ['黄泽豪'], ['陈正朗？'], ['杨帆'], ['尹依晨'], ['陈苑云？'], ['高进']] },
-        { no: 5, table: 'h27', guests: [['陈瑞佳', 2], ['唐宇亮', 2], ['陈曦'], ['吴健'], ['龚新胜'], ['赵家铭'], ['王梦瑶'], ['李卓']] },
-        { no: 6, table: 'h28', guests: [['李柏鸣'], ['林浩'], ['林冠洲'], ['范烁烁'], ['贾一凡'], ['刘祎'], ['何坚'], ['肖仕威', 3]] },
-        { no: 7, table: 'h37', guests: [['钟冠阳', 4], ['封健坤'], ['卢锐坤', 3], ['黄焯彦', 2]] },
-        { no: 8, table: 'h38', guests: [['何可慧姐妹', 10]] },
+        { table: "h13", guests: [["成法婶"], ["钟浩强", 2], ["钟富权", 3], ["钟玉琼", 2], ["钟汝松", 5]] },
+        { table: "h17", guests: [["钟贺森", 5], ["钟景欢", 5], ["江叔"]] },
+        { table: "h18", guests: [["殷海燕", 4], ["殷海珍+鹏", 4], ["殷佩玲"], ["陈子恩"]] },
+        { table: "h21", guests: [["钟汝新", 5], ["钟汝超", 5]] },
+        { table: "h26", guests: [["钟汝叨", 4], ["平姐夫", 4], ["钟暖星", 2]] },
+        { table: "h31", guests: [["钟淦波", 9], ["婉嫦"]] },
+        { table: "h36", guests: [["钟汉标", 5], ["钟淦文", 2], ["钟秀容"], ["钟秀莲"], ["殷吕成"]] },
       ]
     },
     {
-      name: '梁锦波亲人亲戚',
+      name: "外婆一家",
       tables: [
-        { no: 1, table: 'h53', guests: [['梁柱洪', 5], ['梁渠柱', 5]] },
-        { no: 2, table: 'h24', guests: [['梁泽波', 4], ['晃堆', 6]] },
-        { no: 3, table: 'h25', guests: [['梁荏其', 2], ['梁泽文', 5], ['梁润波', 3]] },
-        { no: 4, table: 'h54', guests: [['梁沛田', 3], ['梁沛湖', 5], ['梁耀欣', 2]] },
-        { no: 5, table: 'h29', guests: [['梁芦炳', 10]] },
-        { no: 6, table: 'h30', guests: [['浩江', 10]] },
-        { no: 7, table: 'h58', guests: [['梁润芳', 5], ['梁桂容', 2], ['梁玉儿', 3]] },
-        { no: 8, table: 'h34', guests: [['锡诺', 6], ['桂兰', 2]] },
-        { no: 9, table: 'h35', guests: [['浩江', 5], ['肇求', 4], ['焕']] },
-        { no: 10, table: 'h59', guests: [['沙墩刘', 8], ['袁锐田', 2]] },
-        { no: 11, table: 'h39', guests: [['钟柏仔', 9], ['钟灿帮']] },
-        { no: 12, table: 'h40', guests: [['袁耀辉', 10]] },
-        { no: 13, table: 'h43', guests: [['卢浩彬'], ['刘巨贤'], ['梁笑如', 2]] },
-        { no: 14, table: 'h44', guests: [['钟佛光', 5], ['袁耀辉', 5]] },
-        { no: 15, table: 'h48', guests: [['卢浩锦'], ['袁冬妹']] },
-        { no: 16, table: 'h49', guests: [['卢浩锦'], ['卢光荣', 6]] },
+        { table: "h15", guests: [["外婆"], ["钟兆祥", 9]] },
+        { table: "h16", guests: [["钟兆华", 6], ["钟淑珍", 4]] },
+        { table: "h19", guests: [["殷佩仪", 4], ["殷浩森", 4], ["陈海航"], ["陈子添"]] },
+        { table: "h20", guests: [["钟栩熙", 3], ["钟晓哪", 4], ["钟文倩", 3]] },
       ]
     },
     {
-      name: '钟秀琼亲人亲戚',
+      name: "梁文锟朋友",
       tables: [
-        { no: 1, table: 'h15', guests: [['外婆'], ['钟兆祥', 9]] },
-        { no: 2, table: 'h16', guests: [['钟兆华', 6], ['钟淑珍', 4]] },
-        { no: 3, table: 'h19', guests: [['殷佩仪', 4], ['殷浩森', 4], ['陈海航'], ['陈子添']] },
-        { no: 4, table: 'h20', guests: [['钟栩熙', 3], ['钟晓哪', 4], ['钟文倩', 3]] },
-        { no: 5, table: 'h13', guests: [['成法婶'], ['钟浩强', 2], ['钟富权', 3], ['钟玉琼', 2], ['钟汝松', 5]] },
-        { no: 6, table: 'h17', guests: [['钟贺森', 5], ['钟景欢', 5], ['江叔']] },
-        { no: 7, table: 'h18', guests: [['殷海燕', 4], ['殷海珍+鹏', 4], ['殷佩玲'], ['陈子恩']] },
-        { no: 8, table: 'h21', guests: [['钟汝新', 5], ['钟汝超', 5]] },
-        { no: 9, table: 'h46', guests: [['钟汝叨', 4], ['平姐夫', 4], ['钟暖星', 2]] },
-        { no: 10, table: 'h26', guests: [['钟淦波', 9], ['婉嫦']] },
-        { no: 11, table: 'h47', guests: [['钟汉标', 5], ['钟淦文', 2], ['钟秀容'], ['钟秀莲'], ['殷吕成']] },
-        { no: 12, table: 'h31', guests: [['舅父母', 2], ['梁浩波', 8]] },
-        { no: 13, table: 'h51', guests: [['梁树波', 7], ['双岗梁锦波', 3]] },
-        { no: 14, table: 'h36', guests: [['梁景芳', 7], ['钟锦芳', 3]] },
-        { no: 15, table: 'h52', guests: [['姑丈'], ['袁润祺', 6], ['袁妙琼', 4]] },
-        { no: 16, table: 'h41', guests: [['福'], ['艳'], ['香'], ['英'], ['玲'], ['浩光'], ['耀帮'], ['炳叔', 3]] },
-        { no: 17, table: 'h42', guests: [['袁妙芳', 10]] },
+        { table: "h22", guests: [["杜梓鸿", 2], ["祁俊杰", 2], ["朱柏航"], ["黎泽雄"], ["刘泰良"], ["周卓涛", 2], ["邹志伟"]] },
+        { table: "h23", guests: [["黎慧娴", 3], ["赵诗敏", 3], ["刘宗泰", 2], ["孙婉君"]] },
+        { table: "h27", guests: [["陈瑞佳", 2], ["唐宇亮", 2], ["陈曦"], ["吴健"], ["龚新胜"], ["赵家铭"], ["王梦瑶"], ["李卓"]] },
+        { table: "h28", guests: [["李柏鸣"], ["林浩"], ["林冠洲"], ["范烁烁"], ["贾一凡"], ["刘祎"], ["何坚"], ["肖仕威", 3]] },
+        { table: "h32", guests: [["周达文", 2], ["袁量生"], ["李浩斌"], ["叶健威"], ["蔡展鸿？", 2], ["叶幸锋"], ["王信江"], ["钟超仪"]] },
+        { table: "h33", guests: [["吴荣峰"], ["李嘉绵", 2], ["巫志钰"], ["黄泽豪"], ["陈正朗？"], ["杨帆"], ["尹依晨"], ["陈苑云？"], ["高进"]] },
+        { table: "h37", guests: [["钟冠阳", 4], ["封健坤"], ["卢锐坤", 3], ["黄焯彦", 2]] },
+        { table: "h38", guests: [["何可慧姐妹", 10]] },
       ]
     },
     {
-      name: '钟秀琼朋友',
+      name: "梁锦波亲人",
       tables: [
-        { no: 1, table: 'h56', guests: [['建锋'], ['苏妹珍', 2], ['游泳友', 4], ['芳三姐妹', 3]] },
-        { no: 2, table: 'h57', guests: [['游泳友', 10]] },
+        { table: "h24", guests: [["梁泽波", 4], ["晃堆", 6]] },
+        { table: "h25", guests: [["梁荏其", 2], ["梁泽文", 5], ["梁润波", 3]] },
+        { table: "h29", guests: [["梁沛田", 3], ["梁沛湖", 5], ["梁耀欣", 2]] },
+        { table: "h30", guests: [["梁柱洪", 5], ["梁渠柱", 5]] },
+        { table: "h34", guests: [["梁芦炳", 10]] },
+        { table: "h35", guests: [["浩江", 10]] },
+        { table: "h39", guests: [["梁润芳", 5], ["梁桂容", 2], ["梁玉儿", 3]] },
+        { table: "h40", guests: [["浩江", 5], ["肇求", 4], ["焕"]] },
+      ]
+    },
+    {
+      name: "钟秀琼双岗亲戚",
+      tables: [
+        { table: "h41", guests: [["舅父母", 2], ["梁浩波", 8]] },
+        { table: "h42", guests: [["梁树波", 7], ["双岗梁锦波", 3]] },
+        { table: "h46", guests: [["梁景芳", 7], ["钟锦芳", 3]] },
+      ]
+    },
+    {
+      name: "梁锦波亲人亲戚",
+      tables: [
+        { table: "h43", guests: [["锡诺", 6], ["桂兰", 2]] },
+        { table: "h44", guests: [["钟佛光", 5], ["袁耀辉", 5]] },
+        { table: "h45", guests: [["袁耀辉", 10]] },
+        { table: "h49", guests: [["沙墩刘", 8], ["袁锐田", 2]] },
+        { table: "h50", guests: [["钟柏仔", 9], ["钟灿帮"]] },
+      ]
+    },
+    {
+      name: "钟秀琼茶山亲戚",
+      tables: [
+        { table: "h47", guests: [["姑丈"], ["袁润祺", 6], ["袁妙琼", 4]] },
+        { table: "h52", guests: [["袁妙芳", 10]] },
+      ]
+    },
+    {
+      name: "梁锦波卢屋表",
+      tables: [
+        { table: "h48", guests: [["卢巨贤", 4], ["卢光荣", 7]] },
+        { table: "h53", guests: [["卢浩彬", 9], ["梁笑如", 2]] },
+        { table: "h54", guests: [["卢浩锦", 5], ["袁冬妹", 5]] },
+      ]
+    },
+    {
+      name: "钟秀琼朋友",
+      tables: [
+        { table: "h51", guests: [["福"], ["艳"], ["香"], ["英"], ["玲"], ["浩光"], ["耀帮"], ["炳叔", 3]] },
+        { table: "h56", guests: [["建锋"], ["苏妹珍", 2], ["游泳友", 4], ["芳三姐妹", 3]] },
+        { table: "h57", guests: [["游泳友", 10]] },
+      ]
+    },
+    {
+      name: "梁锦波朋友",
+      tables: [
+        { table: "h55", guests: [["余庆华", 2], ["梁巨枝"], ["梁焕兰"], ["钟妹琼"], ["梁炯球"], ["梁炯贤"], ["梁汉标", 3]] },
+        { table: "h58", guests: [["梁锡权", 4], ["梁爱玲", 2], ["黄锡坚", 2], ["钟婉艮"], ["梁植洪"]] },
+        { table: "h59", guests: [["梁沛洪", 2], ["钟灿洪", 2], ["刘炯文", 2], ["梁锡坤", 2], ["钟培稳"], ["梁海怀"]] },
+      ]
+    },
+    {
+      name: "梁锦波同村好友",
+      tables: [
+        { table: "h60", guests: [["梁暖辉", 5], ["梁浩许", 2], ["梁丽娟"]] },
+        { table: "t1", guests: [] },
+        { table: "t2", guests: [] },
+        { table: "t3", guests: [] },
+        { table: "t4", guests: [] },
+        { table: "t5", guests: [] },
+        { table: "t6", guests: [] },
+        { table: "t9", guests: [] },
+        { table: "t10", guests: [] },
+        { table: "t11", guests: [] },
+        { table: "t12", guests: [] },
+      ]
+    },
+    {
+      name: "钟秀琼同学",
+      tables: [
+        { table: "t7", guests: [] },
+        { table: "t8", guests: [] },
       ]
     },
   ];
 
-  const GROUP_COLORS = {};
+  const GROUP_COLORS = Object.assign({}, GROUP_COLOR_MAP);
   LIST_GROUPS.forEach(function (group, i) {
-    GROUP_COLORS[group.name] = GROUP_PALETTE[i % GROUP_PALETTE.length];
+    if (!GROUP_COLORS[group.name]) GROUP_COLORS[group.name] = GROUP_PALETTE[i % GROUP_PALETTE.length];
   });
   function tableColor(t) {
     return (t.group && GROUP_COLORS[t.group]) || UNASSIGNED_COLOR;
@@ -765,6 +850,7 @@
     return String(s).toLowerCase().replace(/[\s\u00a0·•,，、。]/g, '');
   }
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  const HALL_RENAMES = {4: "3A", 14: "13A", 24: "23A", 34: "33A", 44: "43A", 54: "53A"};
 
   function mkTable(o) {
     const area = AREAS[o.area];
@@ -809,14 +895,16 @@
     for (let r = 0; r < 5; r++) {
       for (let c = 0; c < 4; c++) {
         const n = r * 4 + c + 1;
-        mkTable({ id: 'h' + n, area: 'hall', label: pad2(n), name: n + '号桌', x: xsTop[c], y: 340 + 72 * r, r: 27, cap: 10, main: (n === 2 || n === 3) });
+        const lab = HALL_RENAMES[n] || pad2(n);
+        mkTable({ id: 'h' + n, area: 'hall', label: lab, name: (HALL_RENAMES[n] || n) + '号桌', x: xsTop[c], y: 340 + 72 * r, r: 27, cap: 10, main: (n === 2 || n === 3) });
       }
     }
     const xsBot = [211, 303, 395, 487, 579];
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 5; c++) {
         const n = 21 + r * 5 + c;
-        mkTable({ id: 'h' + n, area: 'hall', label: pad2(n), name: n + '号桌', x: xsBot[c], y: 700 + 72 * r, r: 27, cap: 10 });
+        const lab = HALL_RENAMES[n] || pad2(n);
+        mkTable({ id: 'h' + n, area: 'hall', label: lab, name: (HALL_RENAMES[n] || n) + '号桌', x: xsBot[c], y: 700 + 72 * r, r: 27, cap: 10 });
       }
     }
   }
@@ -874,13 +962,12 @@
         return;
       }
       t.group = group.name;
-      t.groupNo = row.no;
       t.normGroup = groupNorm;
       row.guests.forEach(function (item) {
         const name = String(item[0] || '').trim();
         if (!name) return;
         const count = Math.max(1, parseInt(item[1], 10) || 1);
-        const g = { name: name, count: count, table: t, demo: DEMO_LIST, group: group.name, groupNo: row.no };
+        const g = { name: name, count: count, table: t, demo: DEMO_LIST, group: group.name };
         t.guests.push(g);
         guests.push(g);
       });
@@ -922,8 +1009,12 @@
   const listSummaryEl = $('listSummary');
   if (listSummaryEl) {
     const filled = tables.filter(function (t) { return t.guests.length; });
+    const pending = tables.filter(function (t) { return t.group && !t.guests.length; });
     const totalPeople = tables.reduce(function (sum, t) { return sum + peopleOf(t); }, 0);
-    listSummaryEl.textContent = '当前名单：已录入 ' + filled.length + ' 桌 · ' + totalPeople + ' 人（来源 list0102.txt，2026-12-26 更新）；名单已按最新桌位调整放入喜宴厅，其余桌位待补充。';
+    let summary = '当前名单：已录入 ' + filled.length + ' 桌 · ' + totalPeople + ' 人（来源 梁府婚宴-名单编辑表_1227.numbers，2026-12-27 更新）';
+    if (pending.length) summary += '；另有 ' + pending.length + ' 桌已分组、名单待补';
+    summary += '。';
+    listSummaryEl.textContent = summary;
   }
 
   /* 颜色图例：按名单分组 */
@@ -1281,10 +1372,12 @@
     const card = document.createElement('article');
     card.className = 'roster-card';
     card.dataset.table = t.id;
+    const hasGuests = t.guests.length > 0;
+    if (!hasGuests) card.classList.add('is-empty');
     const openBtn = document.createElement('button');
     openBtn.type = 'button';
     openBtn.className = 'roster-open';
-    openBtn.setAttribute('aria-label', t.name + '，' + peopleOf(t) + ' 人，查看本桌详情');
+    openBtn.setAttribute('aria-label', t.name + '，' + (hasGuests ? peopleOf(t) + ' 人' : '名单待补充') + '，查看本桌详情');
     openBtn.addEventListener('click', function () { openTable(t, { keepSearch: true }); });
     const tableName = document.createElement('span');
     tableName.className = 'roster-table';
@@ -1292,7 +1385,7 @@
     openBtn.appendChild(tableName);
     const people = document.createElement('span');
     people.className = 'roster-people';
-    people.textContent = peopleOf(t) + ' 人';
+    people.textContent = hasGuests ? peopleOf(t) + ' 人' : '待补';
     openBtn.appendChild(people);
     if (t.main) {
       const mainTag = document.createElement('span');
@@ -1305,6 +1398,14 @@
     link.textContent = '详情 ›';
     openBtn.appendChild(link);
     card.appendChild(openBtn);
+
+    if (!hasGuests) {
+      const emptyNote = document.createElement('p');
+      emptyNote.className = 'roster-empty';
+      emptyNote.textContent = '名单待补充';
+      card.appendChild(emptyNote);
+      return card;
+    }
 
     const list = document.createElement('ul');
     list.className = 'roster-names';
@@ -1370,7 +1471,7 @@
       head.appendChild(h);
       const cnt = document.createElement('span');
       cnt.className = 'rg-count';
-      cnt.textContent = rows.length + ' 桌 · ' + groupPeople + ' 人';
+      cnt.textContent = rows.length + ' 桌 · ' + (groupPeople ? groupPeople + ' 人' : '名单待补');
       head.appendChild(cnt);
       section.appendChild(head);
 
@@ -1462,7 +1563,15 @@
       }
     });
 
+    const exactTableIds = new Set();
+    if (q.length >= 2) {
+      tables.forEach(function (t) {
+        if (t.normLabel === q || t.normName === q || t.normId === q) exactTableIds.add(t.id);
+      });
+    }
+
     tables.forEach(function (t) {
+      if (exactTableIds.size && !exactTableIds.has(t.id)) return;
       let score = 0;
       if (t.normLabel === q || t.normName === q || t.normId === q) score = 96;
       else if (t.prefixes.some(function (p) { return p.indexOf(q) === 0; })) score = 86;
@@ -1544,7 +1653,7 @@
       color = tableColor(t);
       title = tableTitle(t);
       const n = peopleOf(t);
-      sub = n ? ((t.group ? t.group + ' ' + t.groupNo + ' · ' : '') + (t.guests.some(function (g) { return g.demo; }) ? '示例名单 ' : '已录入 ') + n + ' 人') : '名单待补充';
+      sub = n ? ((t.group ? t.group + ' · ' : '') + (t.guests.some(function (g) { return g.demo; }) ? '示例名单 ' : '已录入 ') + n + ' 人') : '名单待补充';
       tag = '桌位';
     } else {
       const g = item.guest;
@@ -1660,7 +1769,7 @@
     sheetKicker.appendChild(dot);
     sheetKicker.appendChild(document.createTextNode(AREAS[t.area].name));
     if (t.main) sheetKicker.appendChild(makeTag('主桌'));
-    if (t.group) sheetKicker.appendChild(makeTag(t.group + (t.groupNo ? ' ' + t.groupNo : '')));
+    if (t.group) sheetKicker.appendChild(makeTag(t.group));
     if (t.guests.some(function (g) { return g.demo; })) sheetKicker.appendChild(makeTag('示例名单', 'demo'));
   }
   function fillMeta(t) {
