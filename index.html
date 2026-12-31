@@ -124,8 +124,8 @@
   .result-empty { padding: 18px 14px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.8; }
   .result-more { padding: 8px 12px; font-size: 11.5px; color: var(--faint); text-align: center; }
 
-  .chips, .subchips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .chips::-webkit-scrollbar, .subchips::-webkit-scrollbar { display: none; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .chips::-webkit-scrollbar { display: none; }
   .chips { padding: 10px 2px 2px; }
   .chips.list-chips { flex-wrap: wrap; overflow: visible; }
   .list-view .list-chips { padding: 0; gap: 6px; }
@@ -147,15 +147,6 @@
     box-shadow: 0 6px 14px rgba(126, 28, 44, .22);
   }
   .chip.active .chip-count { color: rgba(255, 247, 232, .72); }
-  .subchips { padding: 8px 2px 0; }
-  .subchip {
-    flex: none; padding: 6px 11px; border-radius: 999px;
-    border: 1px solid var(--line); background: #fffdf8;
-    color: #6c5a4b; font-size: 12px; white-space: nowrap;
-    transition: background .2s, color .2s, border-color .2s;
-  }
-  .subchip.active { background: #45637f; border-color: #45637f; color: #fff; }
-
   /* ---------- 视图切换 ---------- */
   .view-toggle {
     display: inline-flex; align-items: center; gap: 2px; margin: 8px 0 0;
@@ -197,10 +188,8 @@
   #map .c-cream { fill: #fff6e2; }
 
   .v-venue { fill: #fffdf9; stroke: #dac9b3; stroke-width: 2; }
-  .v-garden { fill: #eef3e9; stroke: #c9d6c0; stroke-width: 1.5; }
   .v-hall { fill: #fffaf7; stroke: #cfbca8; stroke-width: 2; }
   .v-tea { fill: #fffaf1; stroke: #cfbca8; stroke-width: 2; }
-  .v-room { fill: #eff4f8; stroke: #c5d2de; stroke-width: 1.5; }
   .v-service { fill: #f5eee3; stroke: #d9c9b4; stroke-width: 1.5; }
   .v-stage { fill: #9a2637; stroke: #7b1a2a; stroke-width: 2; }
   .v-door { fill: #fffdf8; stroke: #d2c0a9; stroke-width: 1.5; }
@@ -217,8 +206,6 @@
     fill: #fff7ec; font-weight: 600; text-anchor: middle; pointer-events: none;
   }
   .table.main .table-label { fill: #fff3d2; font-family: var(--serif); font-weight: 700; }
-  .table .garden-name { fill: #4f633f; font-weight: 600; text-anchor: middle; pointer-events: none; }
-  .table .garden-cap { fill: #7f8d72; text-anchor: middle; pointer-events: none; }
   .table:hover .disc { stroke: #ffe2a6; stroke-width: 4.5; }
   .table.selected .disc { stroke: #ffe2a6; stroke-width: 4.5; }
 
@@ -423,27 +410,15 @@
       <button type="button" data-view="list" aria-pressed="false">名单</button>
     </div>
     <nav class="chips" id="chips" aria-label="按区域查看"></nav>
-    <nav class="subchips" id="subchips" aria-label="按包房查看" hidden></nav>
   </div>
 
   <main>
     <section class="map-card" id="mapCard" aria-label="座位平面图">
       <div class="map-viewport" id="viewport">
-        <svg id="map" viewBox="0 0 1000 1460" preserveAspectRatio="xMidYMid meet" role="group" aria-label="桌位平面图，可拖动和缩放">
+        <svg id="map" viewBox="90 205 900 1155" preserveAspectRatio="xMidYMid meet" role="group" aria-label="桌位平面图，可拖动和缩放">
           <g id="arch">
             <!-- 外框 -->
-            <rect class="v-venue" x="18" y="18" width="964" height="1424" rx="18"/>
-            <!-- 空中花园（上排） -->
-            <rect class="v-garden" x="30" y="30" width="940" height="140" rx="14"/>
-            <text class="serif c-green" x="40" y="203" font-size="21" font-weight="700">空中花园</text>
-            <text class="c-muted" x="500" y="203" font-size="18" text-anchor="middle" letter-spacing="4">通道</text>
-            <!-- 空中花园（左侧带） -->
-            <rect class="v-garden" x="30" y="220" width="75" height="1025" rx="12"/>
-            <text class="serif c-green" x="67.5" y="620" font-size="25" font-weight="700" text-anchor="middle">空</text>
-            <text class="serif c-green" x="67.5" y="662" font-size="25" font-weight="700" text-anchor="middle">中</text>
-            <text class="serif c-green" x="67.5" y="704" font-size="25" font-weight="700" text-anchor="middle">花</text>
-            <text class="serif c-green" x="67.5" y="746" font-size="25" font-weight="700" text-anchor="middle">园</text>
-
+            <rect class="v-venue" x="90" y="205" width="900" height="1155" rx="18"/>
             <!-- 喜宴厅 -->
             <rect class="v-hall" x="110" y="230" width="570" height="1015" rx="14"/>
             <rect class="v-service" x="110" y="230" width="65" height="65" rx="6"/>
@@ -515,38 +490,12 @@
             <text class="c-muted" x="930" y="879" font-size="16" text-anchor="middle">工</text>
             <text class="c-muted" x="930" y="900" font-size="16" text-anchor="middle">房</text>
 
-            <!-- 右侧包房 -->
-            <rect class="v-room" x="700" y="940" width="140" height="120" rx="8"/>
-            <text class="serif c-blue" x="710" y="968" font-size="19" font-weight="700">莞香16</text>
-            <text class="c-red" x="830" y="968" font-size="14" font-weight="700" text-anchor="end">2席</text>
-            <text class="c-muted" x="710" y="989" font-size="12">12–15人</text>
-            <rect class="v-room" x="845" y="940" width="135" height="120" rx="8"/>
-            <text class="serif c-blue" x="855" y="968" font-size="19" font-weight="700">金桂房</text>
-            <text class="c-red" x="970" y="968" font-size="14" font-weight="700" text-anchor="end">2席</text>
-            <text class="c-muted" x="855" y="989" font-size="12">16–22人</text>
-
-            <!-- 左下：音控室 / 莞香19房 / 莞香18房 / 工作间 -->
+            <!-- 左下服务设施 -->
             <rect class="v-service" x="110" y="1255" width="75" height="90" rx="6"/>
             <text class="c-muted" x="147.5" y="1306" font-size="15" text-anchor="middle">音控室</text>
-            <rect class="v-room" x="190" y="1255" width="160" height="90" rx="8"/>
-            <text class="serif c-blue" x="200" y="1282" font-size="18" font-weight="700">莞香19房</text>
-            <text class="c-red" x="340" y="1282" font-size="14" font-weight="700" text-anchor="end">2席</text>
-            <rect class="v-room" x="355" y="1255" width="160" height="90" rx="8"/>
-            <text class="serif c-blue" x="365" y="1282" font-size="18" font-weight="700">莞香18房</text>
-            <text class="c-red" x="505" y="1282" font-size="14" font-weight="700" text-anchor="end">2席</text>
             <rect class="v-service" x="520" y="1255" width="60" height="90" rx="6"/>
             <text class="c-muted" x="550" y="1306" font-size="14" text-anchor="middle">工作间</text>
 
-            <!-- 底部一排包房 -->
-            <rect class="v-room" x="30" y="1355" width="220" height="80" rx="8"/>
-            <text class="serif c-blue" x="42" y="1381" font-size="18" font-weight="700">玉兰房</text>
-            <text class="c-red" x="238" y="1381" font-size="14" font-weight="700" text-anchor="end">3席</text>
-            <rect class="v-room" x="255" y="1355" width="165" height="80" rx="8"/>
-            <text class="serif c-blue" x="267" y="1381" font-size="17" font-weight="700">莞香20房</text>
-            <text class="c-red" x="408" y="1381" font-size="14" font-weight="700" text-anchor="end">2席</text>
-            <rect class="v-room" x="425" y="1355" width="175" height="80" rx="8"/>
-            <text class="serif c-blue" x="437" y="1381" font-size="18" font-weight="700">红棉房</text>
-            <text class="c-red" x="588" y="1381" font-size="14" font-weight="700" text-anchor="end">2席</text>
           </g>
           <g id="tables"></g>
           <g id="overlay"><circle id="selHalo" cx="0" cy="0" r="0"/></g>
@@ -601,14 +550,14 @@
     <ul class="help-list">
       <li><b>切换</b><span>顶部可切换「地图」和「名单」；名单页按分组列出每桌全部姓名，不用逐桌点开。</span></li>
       <li><b>搜索</b><span>输入姓名、桌号、区域或分组，例如「钟汝新」「3A」「喜宴厅12」。</span></li>
-      <li><b>查看</b><span>点按地图上的圆桌，或名单卡片，查看区域、分组与名单；圆桌颜色对应名单分组，灰色为尚未分配分组；名单中的「×N」表示该组人数。</span></li>
+      <li><b>查看</b><span>点按地图上的圆桌，或名单卡片，查看区域、分组与名单；圆桌颜色对应名单分组；名单中的「×N」表示该组人数。</span></li>
       <li><b>移动</b><span>双指缩放、拖动查看；点按右下角按钮也可以缩放。</span></li>
     </ul>
     <div class="info-note">
       <p><b>桌位数据</b></p>
-      <p>按现场平面图重绘：喜宴厅 60 桌、茶皇厅 12 桌、空中花园 12 桌、包房 15 桌，共 99 桌。图面标注「86 席」，与实际桌数可能有出入，最终以正式名单为准。</p>
-      <p>厅内桌号以最终名单为准：喜宴厅 4、14、24、34、44、54 号在名单中记为 3A、13A、23A、33A、43A、53A；茶皇厅 1–12 号。舞台前 2 桌为主桌，包房按房间分桌。</p>
-      <p>桌位颜色按名单分组区分（图例见地图下方）；灰色为尚未分配分组的桌位。</p>
+      <p>按现场平面图重绘：喜宴厅 60 桌、茶皇厅 12 桌，共 72 桌。</p>
+      <p>厅内桌号以最终名单为准：喜宴厅 4、14、24、34、44、54 号在名单中记为 3A、13A、23A、33A、43A、53A；茶皇厅 1–12 号。舞台前 2 桌为主桌。</p>
+      <p>桌位颜色按名单分组区分（图例见地图下方）。</p>
       <p id="listSummary">当前名单正在载入……</p>
     </div>
   </div>
@@ -624,17 +573,15 @@
   /* =========================================================
      数据区（正式版只需改这里）
      ---------------------------------------------------------
-     名单来源：梁府婚宴-名单编辑表_1230.numbers（2026-12-30 更新）；
-     按「名单」文本计算：72 桌有名单 / 726 人；人数（参考）列有 1 处与名单不一致，未采用。
+     名单来源：梁府婚宴-名单编辑表_1231.numbers（2026-12-31 更新）；
+     按「名单」文本计算：72 桌有名单 / 725 人；已与「人数（参考）」列核对一致。
      名单中 xN 表示人数，省略按 1 人计。
-     喜宴厅 1–60 号、茶皇厅 1–12 号均已录入；空中花园、包房尚未安排（27 桌未分组）。
+     区域：喜宴厅 60 桌、茶皇厅 12 桌，共 72 桌。
      桌号 ID：
        喜宴厅 h1–h60（按图从上到下、从左到右）
        茶皇厅 t1–t12
-       空中花园 g1 g2 g3 g5 g6 g8 g9 g10 g11 g12 g13 g15
-       包房 yulan1–3 / hongmian1–2 / jingui1–2 /
-            xiang161–2 / xiang181–2 / xiang191–2 / xiang201–2
      数据格式：LIST_GROUPS = [{ name, tables: [{ table, guests: [[姓名, 人数?]] }] }]
+     2026-12-31 1231 版：39号桌「梁桂容2人」改为1人；49号桌为「沙墩刘树坤刘树明x8、袁锐田x2」。
      2026-12-30 1230 版更新：
        喜宴厅桌号 4/14/24/34/44/54 仍记为 3A/13A/23A/33A/43A/53A
        （内部桌位 ID 仍为 h4/h14/h24/h34/h44/h54）；搜「3A」优先精确匹配该桌。
@@ -669,22 +616,10 @@
 
   const AREAS = {
     hall:   { name: '喜宴厅',   color: '#b2352a', aliases: ['喜宴厅', '宴会厅', '大厅', '主厅'] },
-    tea:    { name: '茶皇厅',   color: '#b4762c', aliases: ['茶皇厅'] },
-    garden: { name: '空中花园', color: '#5d7a52', aliases: ['空中花园', '花园', '莞香'] },
-    rooms:  { name: '包房',     color: '#45637f', aliases: ['包房', '包间', '房间'] }
+    tea:    { name: '茶皇厅',   color: '#b4762c', aliases: ['茶皇厅'] }
   };
-  const AREA_ORDER = ['hall', 'tea', 'garden', 'rooms'];
+  const AREA_ORDER = ['hall', 'tea'];
   const AREA_COUNTS = {};
-
-  const ROOMS = [
-    { key: 'yulan',    name: '玉兰房',   info: '26–38人 · 3席',      bbox: { x: 25,  y: 1348, w: 230, h: 95  }, pts: [[85, 1407], [140, 1407], [195, 1407]], r: 18 },
-    { key: 'hongmian', name: '红棉房',   info: '15–20人 · 2席',      bbox: { x: 420, y: 1348, w: 185, h: 95  }, pts: [[485, 1407], [555, 1407]],                r: 18 },
-    { key: 'jingui',   name: '金桂房',   info: '16–22人 · 2席',      bbox: { x: 840, y: 935,  w: 150, h: 130 }, pts: [[888, 1025], [938, 1025]],                r: 18 },
-    { key: 'xiang16',  name: '莞香16',   info: '12–15人 · 2席',      bbox: { x: 695, y: 935,  w: 150, h: 130 }, pts: [[745, 1025], [795, 1025]],                r: 18 },
-    { key: 'xiang18',  name: '莞香18房', info: '2席',                bbox: { x: 350, y: 1250, w: 170, h: 100 }, pts: [[397, 1317], [467, 1317]],                r: 18 },
-    { key: 'xiang19',  name: '莞香19房', info: '2席',                bbox: { x: 185, y: 1250, w: 170, h: 100 }, pts: [[232, 1317], [302, 1317]],                r: 18 },
-    { key: 'xiang20',  name: '莞香20房', info: '两席各10人 · 2席',   bbox: { x: 250, y: 1348, w: 175, h: 95  }, pts: [[305, 1407], [370, 1407]],                r: 18 }
-  ];
 
   const LIST_GROUPS = [
     {
@@ -752,7 +687,7 @@
         { table: "h30", guests: [["梁柱洪", 5], ["梁渠柱", 5]] },
         { table: "h34", guests: [["梁芦炳", 10]] },
         { table: "h35", guests: [["浩江", 10]] },
-        { table: "h39", guests: [["梁润芳", 6], ["梁桂容", 2], ["梁玉儿", 3]] },
+        { table: "h39", guests: [["梁润芳", 6], ["梁桂容", 1], ["梁玉儿", 3]] },
         { table: "h40", guests: [["浩江", 5], ["肇求", 4], ["焕", 1]] }
       ]
     },
@@ -856,7 +791,7 @@
   function mkTable(o) {
     const area = AREAS[o.area];
     const t = {
-      id: o.id, area: o.area, room: o.room || null,
+      id: o.id, area: o.area,
       label: o.label, name: o.name,
       x: o.x, y: o.y, r: o.r,
       cap: o.cap || 10, seats: o.seats || '10人',
@@ -868,19 +803,13 @@
       t.name.replace('号桌', '桌'), area.name + t.name.replace('号桌', '桌'),
       area.name + t.label, area.name + t.label + '号桌'];
     if (t.main) parts.push('主桌');
-    if (t.room) {
-      const room = ROOMS.find(function (r) { return r.key === t.room; });
-      if (room) parts.push(room.name);
-    }
     t.hay = [...new Set(parts.filter(Boolean))].map(norm).join('|');
-    const roomName = t.room ? (ROOMS.find(function (r) { return r.key === t.room; }) || {}).name || '' : '';
     t.prefixes = [
       area.name + t.name,
       area.name + t.label,
       t.name,
       t.name.replace('号桌', '桌'),
-      t.id,
-      roomName
+      t.id
     ].map(norm).filter(Boolean);
     t.normLabel = norm(t.label);
     t.normName = norm(t.name);
@@ -923,31 +852,6 @@
     }
   }
 
-  // 空中花园：上排 11 桌 + 左侧 莞香1
-  {
-    const topList = [
-      ['2', '6–10人', 10], ['3', '6–10人', 10], ['5', '6–10人', 10], ['6', '6–10人', 10],
-      ['8', '10人', 10], ['9', '10人', 10], ['10', '13–15人', 15], ['11', '10人', 10],
-      ['12', '10人', 10], ['13', '10人', 10], ['15', '10人', 10]
-    ];
-    topList.forEach(function (item, i) {
-      const num = item[0], seats = item[1], cap = item[2];
-      mkTable({ id: 'g' + num, area: 'garden', label: num, name: '莞香' + num, x: 110 + 78 * i, y: 85, r: 26, cap: cap, seats: seats, top: true });
-    });
-    mkTable({ id: 'g1', area: 'garden', label: '1', name: '莞香1', x: 67.5, y: 248, r: 26, cap: 10, seats: '10人' });
-  }
-
-  // 包房：按房间分桌
-  ROOMS.forEach(function (room) {
-    room.pts.forEach(function (pt, i) {
-      mkTable({
-        id: room.key + (i + 1), area: 'rooms', room: room.key,
-        label: String(i + 1), name: room.name + ' ' + (i + 1) + '号桌',
-        x: pt[0], y: pt[1], r: room.r, cap: 10
-      });
-    });
-  });
-
   AREA_ORDER.forEach(function (id) {
     AREA_COUNTS[id] = tables.filter(function (t) { return t.area === id; }).length;
   });
@@ -984,7 +888,6 @@
   const clearBtn = $('clearBtn');
   const resultsEl = $('results');
   const chipsEl = $('chips');
-  const subchipsEl = $('subchips');
   const controlBarEl = $('controlBar');
   const viewToggleEl = $('viewToggle');
   const listChipsEl = $('listChips');
@@ -1012,7 +915,7 @@
     const filled = tables.filter(function (t) { return t.guests.length; });
     const pending = tables.filter(function (t) { return t.group && !t.guests.length; });
     const totalPeople = tables.reduce(function (sum, t) { return sum + peopleOf(t); }, 0);
-    let summary = '当前名单：已录入 ' + filled.length + ' 桌 · ' + totalPeople + ' 人（来源 梁府婚宴-名单编辑表_1230.numbers，2026-12-30 更新）';
+    let summary = '当前名单：已录入 ' + filled.length + ' 桌 · ' + totalPeople + ' 人（来源 梁府婚宴-名单编辑表_1231.numbers，2026-12-31 更新）';
     if (pending.length) summary += '；另有 ' + pending.length + ' 桌已分组、名单待补';
     summary += '。';
     listSummaryEl.textContent = summary;
@@ -1033,7 +936,6 @@
       legendEl.appendChild(item);
     }
     LIST_GROUPS.forEach(function (group) { addLegendItem(GROUP_COLORS[group.name], group.name); });
-    addLegendItem(UNASSIGNED_COLOR, '未分配');
     addLegendItem(null, '主桌', true);
   }
 
@@ -1070,11 +972,6 @@
     g.appendChild(svgEl('text', {
       x: t.x, y: t.y + fs * 0.36, 'class': 'table-label', 'font-size': fs
     }, t.main ? '主' : t.label));
-    if (t.area === 'garden') {
-      const nameY = t.y + t.r + 25;
-      g.appendChild(svgEl('text', { x: t.x, y: nameY, 'class': 'garden-name', 'font-size': 19 }, t.name));
-      g.appendChild(svgEl('text', { x: t.x, y: nameY + 19, 'class': 'garden-cap', 'font-size': 13 }, t.seats));
-    }
     g.appendChild(svgEl('circle', { cx: t.x, cy: t.y, r: t.r + (t.r >= 24 ? 12 : 9), 'class': 'hit' }));
     g.addEventListener('click', function (e) {
       if (suppressClick) return;
@@ -1092,14 +989,13 @@
   });
 
   /* ========== 地图视图（viewBox 平移/缩放） ========== */
-  const CONTENT = { x: 18, y: 18, w: 964, h: 1424 };
+  const CONTENT = { x: 90, y: 205, w: 900, h: 1155 };
   const MIN_VIEW_W = 160;
   let aspect = 1;
   let view = null;
   let autoTarget = null;
   let anim = null;
   let activeArea = 'all';
-  let activeRoom = null;
   let activeView = 'map';
   let activeListGroup = 'all';
 
@@ -1190,7 +1086,6 @@
   function areaTarget(id) {
     if (id === 'hall') return fitView({ x: 105, y: 220, w: 585, h: 1030 }, 10);
     if (id === 'tea') return fitView({ x: 690, y: 220, w: 300, h: 570 }, 10);
-    if (id === 'garden') return fitView({ x: 20, y: 20, w: 960, h: 300 }, 10);
     return fitView(CONTENT, 8);
   }
 
@@ -1224,7 +1119,6 @@
 
   /* ========== 区域筛选 ========== */
   const chipButtons = [];
-  const subButtons = [];
   const listGroupButtons = [];
 
   function buildChips() {
@@ -1247,18 +1141,6 @@
     mk('all', '全部', tables.length);
     AREA_ORDER.forEach(function (id) { mk(id, AREAS[id].name, AREA_COUNTS[id]); });
 
-    subchipsEl.innerHTML = '';
-    ROOMS.forEach(function (room) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'subchip';
-      b.dataset.room = room.key;
-      b.textContent = room.name;
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', function () { handleRoomClick(room.key); });
-      subchipsEl.appendChild(b);
-      subButtons.push(b);
-    });
   }
 
   function updateChipUI() {
@@ -1267,30 +1149,16 @@
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    subButtons.forEach(function (b) {
-      const on = b.dataset.room === activeRoom;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    subchipsEl.hidden = activeView !== 'map' || activeArea !== 'rooms';
   }
-  function setAreaState(areaId, roomKey) {
+  function setAreaState(areaId) {
     activeArea = areaId;
-    activeRoom = areaId === 'rooms' ? (roomKey || null) : null;
     updateChipUI();
   }
   function handleAreaClick(areaId) {
     clearSearchSilent();
-    setAreaState(areaId, null);
+    setAreaState(areaId);
     refreshMapState();
     if (view) animateTo(areaTarget(areaId), true);
-  }
-  function handleRoomClick(roomKey) {
-    clearSearchSilent();
-    setAreaState('rooms', roomKey);
-    refreshMapState();
-    const room = ROOMS.find(function (r) { return r.key === roomKey; });
-    if (room && view) animateTo(fitView(room.bbox, 10), true);
   }
 
   /* ========== 地图 / 名单 视图 ========== */
@@ -1299,7 +1167,6 @@
     mapCardEl.hidden = isList;
     listViewEl.hidden = !isList;
     chipsEl.hidden = isList;
-    subchipsEl.hidden = isList || activeArea !== 'rooms';
     listChipsEl.hidden = !isList;
     viewToggleEl.querySelectorAll('button[data-view]').forEach(function (b) {
       const on = b.dataset.view === activeView;
@@ -1537,8 +1404,6 @@
     if (activeView === 'list') renderList();
   }
   function tableTitle(t) {
-    if (t.area === 'rooms') return t.name;
-    if (t.area === 'garden') return '空中花园 · ' + t.name;
     return AREAS[t.area].name + ' ' + t.name;
   }
   function computeMatches(raw) {
@@ -1616,7 +1481,6 @@
         on = currentResults.areas.has(t.area) || currentResults.tables.has(t.id);
       } else {
         on = activeArea === 'all' || t.area === activeArea;
-        if (on && activeArea === 'rooms' && activeRoom) on = t.room === activeRoom;
       }
       t.el.classList.toggle('dim', !on);
     });
@@ -1630,11 +1494,10 @@
     const t = item.table;
     const guestName = item.type === 'guest' ? item.guest.name : null;
     clearSearchSilent();
-    setAreaState(t.area, t.area === 'rooms' ? t.room : null);
+    setAreaState(t.area);
     refreshMapState();
     if (view) {
-      const targetW = t.area === 'rooms' ? 300 : 400;
-      animateTo(clampView({ cx: t.x, cy: t.y, w: targetW }), true);
+      animateTo(clampView({ cx: t.x, cy: t.y, w: 400 }), true);
     }
     openTable(t, { guest: guestName });
   }
@@ -1774,18 +1637,7 @@
     if (t.guests.some(function (g) { return g.demo; })) sheetKicker.appendChild(makeTag('示例名单', 'demo'));
   }
   function fillMeta(t) {
-    if (t.guests.length) {
-      sheetMeta.textContent = '已录入 ' + peopleOf(t) + ' 人';
-      return;
-    }
-    let text = '';
-    if (t.area === 'rooms') {
-      const room = ROOMS.find(function (r) { return r.key === t.room; });
-      text = room ? room.info : '';
-    } else {
-      text = '可容纳 ' + t.seats;
-    }
-    sheetMeta.textContent = text;
+    sheetMeta.textContent = t.guests.length ? '已录入 ' + peopleOf(t) + ' 人' : '可容纳 ' + t.seats;
   }
   function renderGuests(t, matchName) {
     sheetGuests.innerHTML = '';
@@ -2099,9 +1951,9 @@
       clearSearchSilent();
       setView('map');
     }
-    setAreaState(t.area, t.area === 'rooms' ? t.room : null);
+    setAreaState(t.area);
     refreshMapState();
-    if (view) animateTo(clampView({ cx: t.x, cy: t.y, w: t.area === 'rooms' ? 300 : 400 }), true);
+    if (view) animateTo(clampView({ cx: t.x, cy: t.y, w: 400 }), true);
   });
   scrim.addEventListener('click', function () {
     if (openLayer === 'sheet') closeSheet();
@@ -2111,7 +1963,7 @@
   /* ========== 初始化 ========== */
   buildChips();
   buildListChips();
-  setAreaState('all', null);
+  setAreaState('all');
   refreshMapState();
   updateViewUI();
   initView();
